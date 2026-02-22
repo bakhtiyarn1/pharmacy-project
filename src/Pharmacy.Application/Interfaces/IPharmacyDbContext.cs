@@ -9,5 +9,6 @@ public interface IPharmacyDbContext
     DbSet<PharmacyEntity> Pharmacies { get; }
     DbSet<Stock> Stocks { get; }
     DbSet<PharmacyChangeRequest> ChangeRequests { get; }
+    DbSet<ProductWaitingList> ProductWaitingList { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

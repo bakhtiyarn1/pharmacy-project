@@ -14,6 +14,7 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options)
     public DbSet<PharmacyEntity> Pharmacies => Set<PharmacyEntity>();
     public DbSet<Stock> Stocks => Set<Stock>();
     public DbSet<PharmacyChangeRequest> ChangeRequests => Set<PharmacyChangeRequest>();
+    public DbSet<ProductWaitingList> ProductWaitingList => Set<ProductWaitingList>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -77,6 +78,24 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options)
             entity.HasOne(cr => cr.Pharmacy)
                 .WithMany(p => p.ChangeRequests)
                 .HasForeignKey(cr => cr.PharmacyId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ProductWaitingList>(entity =>
+        {
+            entity.HasKey(w => w.Id);
+            entity.Property(w => w.Id).ValueGeneratedNever();
+            entity.Property(w => w.TelegramChatId).IsRequired().HasMaxLength(50);
+            entity.Property(w => w.City).IsRequired().HasMaxLength(100);
+
+            entity.HasIndex(w => new { w.ProductId, w.City, w.IsNotified });
+            entity.HasIndex(w => new { w.ProductId, w.TelegramChatId, w.City })
+                .HasFilter("\"IsNotified\" = false")
+                .IsUnique();
+
+            entity.HasOne(w => w.Product)
+                .WithMany()
+                .HasForeignKey(w => w.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

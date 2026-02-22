@@ -269,6 +269,44 @@ namespace Pharmacy.Infrastructure.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("Pharmacy.Domain.Entities.ProductWaitingList", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsNotified")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("NotifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TelegramChatId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId", "City", "IsNotified");
+
+                    b.HasIndex("ProductId", "TelegramChatId", "City")
+                        .IsUnique()
+                        .HasFilter("\"IsNotified\" = false");
+
+                    b.ToTable("ProductWaitingList");
+                });
+
             modelBuilder.Entity("Pharmacy.Domain.Entities.Stock", b =>
                 {
                     b.Property<Guid>("Id")
@@ -424,6 +462,17 @@ namespace Pharmacy.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Pharmacy");
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Entities.ProductWaitingList", b =>
+                {
+                    b.HasOne("Pharmacy.Domain.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("Pharmacy.Domain.Entities.Stock", b =>

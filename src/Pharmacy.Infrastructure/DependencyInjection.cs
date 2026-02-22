@@ -3,9 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Interfaces;
+using Pharmacy.Infrastructure.BackgroundServices;
 using Pharmacy.Infrastructure.Data;
 using Pharmacy.Infrastructure.Geocoding;
 using Pharmacy.Infrastructure.Identity;
+using Pharmacy.Infrastructure.Telegram;
 
 namespace Pharmacy.Infrastructure;
 
@@ -37,6 +39,9 @@ public static class DependencyInjection
             client.DefaultRequestHeaders.UserAgent.ParseAdd("PharmacyApp/1.0");
             client.Timeout = TimeSpan.FromSeconds(10);
         });
+
+        services.AddScoped<ITelegramNotificationService, StubTelegramNotificationService>();
+        services.AddHostedService<NotifyUsersBackgroundService>();
 
         return services;
     }

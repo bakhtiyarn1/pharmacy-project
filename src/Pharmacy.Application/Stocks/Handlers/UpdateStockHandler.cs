@@ -1,13 +1,15 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Pharmacy.Application.Interfaces;
+using Pharmacy.Application.Notifications;
 using Pharmacy.Application.Stocks.Commands;
 using Pharmacy.Domain.Entities;
 
 namespace Pharmacy.Application.Stocks.Handlers;
 
-public class UpdateStockHandler(IPharmacyDbContext context)
-    : IRequestHandler<UpdateStockCommand, Unit>
+public class UpdateStockHandler(
+    IPharmacyDbContext context,
+    INotificationChannel notificationChannel) : IRequestHandler<UpdateStockCommand, Unit>
 {
     public async Task<Unit> Handle(UpdateStockCommand request, CancellationToken cancellationToken)
     {
@@ -25,6 +27,8 @@ public class UpdateStockHandler(IPharmacyDbContext context)
 
         var stock = await context.Stocks
             .FirstOrDefaultAsync(s => s.PharmacyId == request.PharmacyId && s.ProductId == request.ProductId, cancellationToken);
+
+        int previousQuantity = stock?.Quantity ?? 0;
 
         if (stock is null)
         {
@@ -44,6 +48,14 @@ public class UpdateStockHandler(IPharmacyDbContext context)
         }
 
         await context.SaveChangesAsync(cancellationToken);
+
+        if (previousQuantity == 0 && request.NewQuantity > 0)
+        {
+            await notificationChannel.PublishAsync(
+                new StockAvailableEvent(request.ProductId, request.PharmacyId, pharmacy.City),
+                cancellationToken);
+        }
+
         return Unit.Value;
     }
 }

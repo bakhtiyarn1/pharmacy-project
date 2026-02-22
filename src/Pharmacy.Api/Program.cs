@@ -1,10 +1,10 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Pharmacy.Application;
 using Pharmacy.Api.Middleware;
 using Pharmacy.Infrastructure;
+using Pharmacy.Infrastructure.Data;
 using Pharmacy.Infrastructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -47,7 +47,7 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-await SeedRoles(app.Services);
+await DbInitializer.SeedAsync(app.Services);
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
 app.UseCors("AllowFrontend");
@@ -62,16 +62,3 @@ if (app.Environment.IsDevelopment())
 app.MapControllers();
 
 app.Run();
-
-static async Task SeedRoles(IServiceProvider services)
-{
-    using var scope = services.CreateScope();
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
-
-    string[] roles = ["Admin", "User", "PharmacyOwner"];
-    foreach (var role in roles)
-    {
-        if (!await roleManager.RoleExistsAsync(role))
-            await roleManager.CreateAsync(new IdentityRole<Guid> { Name = role });
-    }
-}

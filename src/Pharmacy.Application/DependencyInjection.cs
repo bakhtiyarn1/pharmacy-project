@@ -2,6 +2,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Behaviors;
+using Pharmacy.Application.Notifications;
 
 namespace Pharmacy.Application;
 
@@ -15,6 +16,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(assembly);
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         services.AddMemoryCache();
+        services.AddSingleton<INotificationChannel, NotificationChannel>();
 
         return services;
     }
