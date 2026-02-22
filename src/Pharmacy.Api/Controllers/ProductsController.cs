@@ -1,25 +1,28 @@
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Pharmacy.Application.Interfaces;
+using Pharmacy.Application.Products.Commands;
+using Pharmacy.Application.Products.Queries;
 
 namespace Pharmacy.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ProductsController(IProductService productService) : ControllerBase
+[Authorize]
+public class ProductsController(IMediator mediator) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
-        var products = await productService.GetAllProductsAsync(cancellationToken);
+        var products = await mediator.Send(new GetAllProductsQuery(), cancellationToken);
         return Ok(products);
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateProductRequest request, CancellationToken cancellationToken)
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Create([FromBody] CreateProductCommand command, CancellationToken cancellationToken)
     {
-        var product = await productService.CreateProductAsync(request.Name, request.Price, cancellationToken);
+        var product = await mediator.Send(command, cancellationToken);
         return CreatedAtAction(nameof(GetAll), new { id = product.Id }, product);
     }
 }
-
-public record CreateProductRequest(string Name, decimal Price);
