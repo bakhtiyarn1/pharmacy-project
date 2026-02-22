@@ -33,8 +33,12 @@ public class GetOwnerDashboardHandler(IPharmacyDbContext context)
         {
             Id = p.Id,
             Name = p.Name,
-            Address = p.Address,
+            City = p.City,
+            District = p.District,
+            StreetAddress = p.StreetAddress,
+            FullAddress = p.FullAddress,
             IsActive = p.IsActive,
+            HasCoordinates = p.Latitude.HasValue && p.Longitude.HasValue,
             StockCount = p.Stocks.Count,
             PendingChangeRequests = p.ChangeRequests.Count(cr => cr.Status == ChangeRequestStatus.Pending)
         }).ToList();

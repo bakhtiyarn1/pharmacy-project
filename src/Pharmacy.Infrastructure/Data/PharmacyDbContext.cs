@@ -34,9 +34,13 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options)
             entity.HasKey(p => p.Id);
             entity.Property(p => p.Id).ValueGeneratedNever();
             entity.Property(p => p.Name).IsRequired().HasMaxLength(300);
-            entity.Property(p => p.Address).IsRequired().HasMaxLength(500);
+            entity.Property(p => p.City).IsRequired().HasMaxLength(100);
+            entity.Property(p => p.District).HasMaxLength(200);
+            entity.Property(p => p.StreetAddress).IsRequired().HasMaxLength(500);
             entity.Property(p => p.Phone).HasMaxLength(20);
+            entity.Ignore(p => p.FullAddress);
             entity.HasIndex(p => new { p.Latitude, p.Longitude });
+            entity.HasIndex(p => p.City);
             entity.HasIndex(p => p.OwnerId);
         });
 

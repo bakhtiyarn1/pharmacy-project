@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Pharmacy.Application.Interfaces;
 using Pharmacy.Infrastructure.Data;
+using Pharmacy.Infrastructure.Geocoding;
 using Pharmacy.Infrastructure.Identity;
 
 namespace Pharmacy.Infrastructure;
@@ -30,6 +31,12 @@ public static class DependencyInjection
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
         services.AddScoped<IIdentityService, IdentityService>();
+
+        services.AddHttpClient<IGeocodingService, NominatimGeocodingService>(client =>
+        {
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("PharmacyApp/1.0");
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
 
         return services;
     }

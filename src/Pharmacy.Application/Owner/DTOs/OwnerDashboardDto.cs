@@ -13,8 +13,12 @@ public record PharmacySummaryDto
 {
     public Guid Id { get; init; }
     public required string Name { get; init; }
-    public required string Address { get; init; }
+    public required string City { get; init; }
+    public string? District { get; init; }
+    public required string StreetAddress { get; init; }
+    public required string FullAddress { get; init; }
     public bool IsActive { get; init; }
+    public bool HasCoordinates { get; init; }
     public int StockCount { get; init; }
     public int PendingChangeRequests { get; init; }
 }

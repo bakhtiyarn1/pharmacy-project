@@ -12,7 +12,7 @@ public class GetNearbyPharmaciesWithProductHandler(
     IPharmacyDbContext context,
     IMemoryCache cache) : IRequestHandler<GetNearbyPharmaciesWithProductQuery, IReadOnlyList<NearbyPharmacyDto>>
 {
-    private const string PharmaciesCacheKey = "all_active_pharmacies";
+    private const string PharmaciesCacheKey = CacheKeys.ActivePharmacies;
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(30);
 
     public async Task<IReadOnlyList<NearbyPharmacyDto>> Handle(
@@ -24,7 +24,10 @@ public class GetNearbyPharmaciesWithProductHandler(
         var nearbyPharmacyIds = new Dictionary<Guid, double>();
         foreach (var pharmacy in pharmacies)
         {
-            var distance = HaversineDistance(request.UserLat, request.UserLon, pharmacy.Latitude, pharmacy.Longitude);
+            if (!pharmacy.Latitude.HasValue || !pharmacy.Longitude.HasValue)
+                continue;
+
+            var distance = HaversineDistance(request.UserLat, request.UserLon, pharmacy.Latitude.Value, pharmacy.Longitude.Value);
             if (distance <= request.RadiusInKm)
                 nearbyPharmacyIds[pharmacy.Id] = distance;
         }
