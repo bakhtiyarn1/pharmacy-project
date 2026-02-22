@@ -152,6 +152,47 @@ namespace Pharmacy.Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Pharmacy.Domain.Entities.PharmacyChangeRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AdminComment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NewDataJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PharmacyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.HasIndex("PharmacyId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("ChangeRequests", (string)null);
+                });
+
             modelBuilder.Entity("Pharmacy.Domain.Entities.PharmacyEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -176,11 +217,16 @@ namespace Pharmacy.Infrastructure.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<Guid?>("OwnerId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Phone")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
 
                     b.HasIndex("Latitude", "Longitude");
 
@@ -358,6 +404,17 @@ namespace Pharmacy.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Pharmacy.Domain.Entities.PharmacyChangeRequest", b =>
+                {
+                    b.HasOne("Pharmacy.Domain.Entities.PharmacyEntity", "Pharmacy")
+                        .WithMany("ChangeRequests")
+                        .HasForeignKey("PharmacyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pharmacy");
+                });
+
             modelBuilder.Entity("Pharmacy.Domain.Entities.Stock", b =>
                 {
                     b.HasOne("Pharmacy.Domain.Entities.PharmacyEntity", "Pharmacy")
@@ -379,6 +436,8 @@ namespace Pharmacy.Infrastructure.Migrations
 
             modelBuilder.Entity("Pharmacy.Domain.Entities.PharmacyEntity", b =>
                 {
+                    b.Navigation("ChangeRequests");
+
                     b.Navigation("Stocks");
                 });
 #pragma warning restore 612, 618

@@ -13,6 +13,7 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options)
     public DbSet<Product> Products => Set<Product>();
     public DbSet<PharmacyEntity> Pharmacies => Set<PharmacyEntity>();
     public DbSet<Stock> Stocks => Set<Stock>();
+    public DbSet<PharmacyChangeRequest> ChangeRequests => Set<PharmacyChangeRequest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -36,6 +37,7 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options)
             entity.Property(p => p.Address).IsRequired().HasMaxLength(500);
             entity.Property(p => p.Phone).HasMaxLength(20);
             entity.HasIndex(p => new { p.Latitude, p.Longitude });
+            entity.HasIndex(p => p.OwnerId);
         });
 
         modelBuilder.Entity<Stock>(entity =>
@@ -54,6 +56,23 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options)
             entity.HasOne(s => s.Product)
                 .WithMany()
                 .HasForeignKey(s => s.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PharmacyChangeRequest>(entity =>
+        {
+            entity.ToTable("ChangeRequests");
+            entity.HasKey(cr => cr.Id);
+            entity.Property(cr => cr.Id).ValueGeneratedNever();
+            entity.Property(cr => cr.NewDataJson).IsRequired();
+            entity.Property(cr => cr.AdminComment).HasMaxLength(1000);
+            entity.Property(cr => cr.Status).HasConversion<string>().HasMaxLength(20);
+            entity.HasIndex(cr => cr.OwnerId);
+            entity.HasIndex(cr => cr.Status);
+
+            entity.HasOne(cr => cr.Pharmacy)
+                .WithMany(p => p.ChangeRequests)
+                .HasForeignKey(cr => cr.PharmacyId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

@@ -27,6 +27,20 @@ public class GlobalExceptionMiddleware(RequestDelegate next, ILogger<GlobalExcep
 
             await context.Response.WriteAsync(JsonSerializer.Serialize(response, JsonOptions));
         }
+        catch (UnauthorizedAccessException ex)
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.ContentType = "application/json";
+
+            var response = new
+            {
+                status = 403,
+                title = "Forbidden",
+                detail = ex.Message
+            };
+
+            await context.Response.WriteAsync(JsonSerializer.Serialize(response, JsonOptions));
+        }
         catch (ApplicationException ex)
         {
             context.Response.StatusCode = StatusCodes.Status400BadRequest;

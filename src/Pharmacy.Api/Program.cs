@@ -68,7 +68,7 @@ static async Task SeedRoles(IServiceProvider services)
     using var scope = services.CreateScope();
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
 
-    string[] roles = ["Admin", "User"];
+    string[] roles = ["Admin", "User", "PharmacyOwner"];
     foreach (var role in roles)
     {
         if (!await roleManager.RoleExistsAsync(role))

@@ -9,6 +9,8 @@ public class PharmacyEntity
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public bool IsActive { get; set; } = true;
+    public Guid? OwnerId { get; set; }
 
     public ICollection<Stock> Stocks { get; set; } = [];
+    public ICollection<PharmacyChangeRequest> ChangeRequests { get; set; } = [];
 }

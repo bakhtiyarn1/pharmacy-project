@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Pharmacy.Application.Auth.DTOs;
@@ -11,7 +12,8 @@ namespace Pharmacy.Infrastructure.Identity;
 
 public class IdentityService(
     UserManager<ApplicationUser> userManager,
-    IOptions<JwtSettings> jwtOptions) : IIdentityService
+    IOptions<JwtSettings> jwtOptions,
+    IPharmacyDbContext dbContext) : IIdentityService
 {
     private readonly JwtSettings _jwt = jwtOptions.Value;
 
@@ -55,6 +57,15 @@ public class IdentityService(
         return new AuthResult(token, user.Id, user.Email!);
     }
 
+    public async Task AssignRoleAsync(Guid userId, string role, CancellationToken cancellationToken = default)
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString())
+            ?? throw new ApplicationException($"User with ID {userId} not found");
+
+        if (!await userManager.IsInRoleAsync(user, role))
+            await userManager.AddToRoleAsync(user, role);
+    }
+
     private async Task<string> GenerateJwtToken(ApplicationUser user)
     {
         var roles = await userManager.GetRolesAsync(user);
@@ -70,6 +81,14 @@ public class IdentityService(
 
         if (user.FullName is not null)
             claims.Add(new Claim("fullName", user.FullName));
+
+        var ownedPharmacyIds = await dbContext.Pharmacies
+            .AsNoTracking()
+            .Where(p => p.OwnerId == user.Id)
+            .Select(p => p.Id)
+            .ToListAsync();
+
+        claims.AddRange(ownedPharmacyIds.Select(id => new Claim("pharmacy_id", id.ToString())));
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.SecretKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
